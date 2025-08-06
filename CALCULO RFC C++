@@ -1,0 +1,101 @@
+/******************************************************************************
+Código para calcular el RFC 
+
+Author: JESUS MARIO GONZALEZ OLIVAS
+Fecha: 05/08/25 
+/****************************************************/ 
+
+
+#include <iostream>
+#include <vector>
+#include <string>
+
+// Diccionario de palabras NO permitidas
+const std::vector<std::string> palabrasProhibidas = {
+    "BUEI", "BUEY", "CACA", "CACO", "CAGA", "CAGO", "CAKA", "COGE", "COJA",
+    "COJE", "COJI", "COJO", "CULO", "FETO", "GUEY", "JOTO", "KACA", "KACO",
+    "KAGA", "KAGO", "KOGE", "KOJO", "KULO", "MAME", "MAMO", "MEAR", "MEAS",
+    "MEON", "MION", "MOCO", "MULA", "PEDA", "PEDO", "PENE", "PUTA", "PUTO",
+    "QULO", "RATA", "RUIN"
+};
+
+// Verificar y modificar palabras prohibidas del Diccionario
+std::string corregirRFC(const std::string& rfc) {
+    for (const std::string& palabra : palabrasProhibidas) {
+        if (rfc == palabra) {
+            return rfc.substr(0, 3) + "X"; // Remplaza la ultima letra por 'X'
+        }
+    }
+    return rfc;
+}
+
+// Funcion para obtener la primera vocal interna de una cadena
+char obtenerPrimeraVocalInterna(const std::string& str) {
+    for (size_t i = 1; i < str.length(); ++i) {
+        char c = str[i];
+        if (c == 'A' || c == 'E' || c == 'I' || c == 'O' || c == 'U') {
+            return c;
+        }
+    }
+    return 'X'; // Si no encuentra ninguna volcal interna, se usa una X
+}
+
+// Funcion principal para calcular el rfc
+std::string calcularRFC(const std::string& nombre, const std::string& apellidoPaterno, const std::string& apellidoMaterno, const std::string& fechaNacimiento) {
+    // Se declara la variable en dónde guardaremos el rfc
+    std::string rfc;
+
+    // Se obtiene la letra inicial y la primera vocal interna del apellido Paterno
+    char letraInicial = apellidoPaterno[0];
+    char primeraVocalInterna = obtenerPrimeraVocalInterna(apellidoPaterno);
+
+    // Se obtiene la inicial del apellido materno o se usa una 'X' si no existe
+    char inicialApellidoMaterno = (!apellidoMaterno.empty()) ? apellidoMaterno[0] : 'X';
+    
+    // Se obtiene la incial del primer nombre o se una una 'X' si no existe
+    char inicialNombre = nombre[0];
+
+    // Se obtiene los dos ultimos digitos del año de fechaNacimiento
+    std::string anio = fechaNacimiento.substr(2, 2);
+    
+    // Se obtiene el mes y el dia de fechaNacimiento
+    std::string mes = fechaNacimiento.substr(5, 2);
+    std::string dia = fechaNacimiento.substr(8, 2);
+
+    // Se contruye el RFC sumando el texto de la informacion que se proporcionó
+    rfc += letraInicial;
+    rfc += primeraVocalInterna;
+    rfc += inicialApellidoMaterno;
+    rfc += inicialNombre;
+
+    // Aquí se compara con la BD de palabras mal formadas y se sustituye con la letra 'X'
+    rfc = corregirRFC(rfc);
+    
+    // Si hay corrección se continuá generando el rfc
+    rfc += anio;
+    rfc += mes;
+    rfc += dia;
+    return rfc;
+}
+
+int main() {
+    // Envia a consola los datos que requiere para solicitar nombre, apellido y fecha de fechaNacimiento
+    std::string nombre, apellidoPaterno, apellidoMaterno, fechaNacimiento;
+
+    std::cout << "Introduce tu nombre: ";
+    std::getline(std::cin, nombre);
+
+    std::cout << "Introduce tu apellido paterno: ";
+    std::getline(std::cin, apellidoPaterno);
+
+    std::cout << "Introduce tu apellido materno (Si no cuenta con apellido materno, presione Enter: ";
+    std::getline(std::cin, apellidoMaterno);
+
+    std::cout << "Introduce la fecha de nacimiento en el siguiente formato (YYYY-MM-DD): ";
+    std::getline(std::cin, fechaNacimiento);
+    
+    std::string rfc = calcularRFC(nombre, apellidoPaterno, apellidoMaterno, fechaNacimiento);
+    std::cout << "RFC: " << rfc << std::endl;
+
+    return 0;
+}
